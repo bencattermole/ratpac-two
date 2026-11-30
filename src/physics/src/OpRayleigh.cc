@@ -55,7 +55,7 @@ G4VParticleChange *OpRayleigh::PostStepDoIt(const G4Track &track, const G4Step &
   newMomentum.unit();
 
   G4ThreeVector newPolarisation = oldPolarisation - cos(psi) * newMomentum;
-  newPolarisation.unit();
+  newPolarisation = newPolarisation.unit();
 
   aParticleChange.ProposePolarization(newPolarisation);
   aParticleChange.ProposeMomentumDirection(newMomentum);

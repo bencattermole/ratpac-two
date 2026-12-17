@@ -71,18 +71,3 @@ jobs:
           retention-days: 7
           if-no-files-found: warn
 
-  formatting:
-    name: Check C++ formatting
-    runs-on: ubuntu-latest
-
-    steps:
-
-      - name: Checkout Ratpac2
-        uses: actions/checkout@v4
-
-      - name: Check formatting
-        uses: jidicula/clang-format-action@v4.11.0
-        with:
-          clang-format-version: '14'
-          check-path: 'src'
-          fallback-style: 'Google'

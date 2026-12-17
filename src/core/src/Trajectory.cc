@@ -93,6 +93,10 @@ void Trajectory::FillStep(const G4StepPoint *point, const G4Step *step, DS::MCTr
 
   G4ThreeVector mom = point->GetMomentum();
   ratStep.SetMomentum(TVector3(mom.x(), mom.y(), mom.z()));
+  
+  G4ThreeVector pol = point->GetPolarization();
+  ratStep.SetPolarization(TVector3(pol.x(), pol.y(), pol.z()));
+  
   ratStep.SetKE(point->GetKineticEnergy());
 
   if (isInit) {

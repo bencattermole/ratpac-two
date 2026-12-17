@@ -58,6 +58,10 @@ class MCTrackStep : public TObject {
   /** Momentum of particle (MeV/c) */
   virtual const TVector3 &GetMomentum() const { return mom; }
   virtual void SetMomentum(const TVector3 &_mom) { mom = _mom; }
+  
+  /** Particle polarization vector (dimensionless). */
+  virtual const TVector3 &GetPolarization() const { return polarization; }
+  virtual void SetPolarization(const TVector3 &_polarization) { polarization = _polarization; }
 
   /** Kinetic energy of particle (MeV) */
   virtual Double_t GetKE() const { return ke; }
@@ -81,7 +85,7 @@ class MCTrackStep : public TObject {
   virtual std::string GetVolume() const { return volume; }
   virtual void SetVolume(const std::string &_volume) { volume = _volume; }
 
-  ClassDef(MCTrackStep, 3);
+  ClassDef(MCTrackStep, 4);
 
  protected:
   Double_t length;
@@ -93,6 +97,7 @@ class MCTrackStep : public TObject {
   Double_t quenchedDepositedEnergy;
   TVector3 endpoint;
   TVector3 mom;
+  TVector3 polarization;
   std::string process;
   std::string volume;
 };

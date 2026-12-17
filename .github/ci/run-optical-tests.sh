@@ -34,21 +34,31 @@ echo "OpaqueLTestSims commit: $(git rev-parse HEAD)"
 
 echo "Preparing OpaqueLTestSims"
 
-bash rename.sh opaqueltestsims
+# Determine the project name from the configuration.
+if [[ -f config/opaqueltestsims.sh.in ]]; then
+    SIM_EXECUTABLE="opaqueltestsims"
+elif [[ -f config/slartibartfast.sh.in ]]; then
+    SIM_EXECUTABLE="slartibartfast"
+else
+    echo "ERROR: Cannot identify project configuration"
+    exit 1
+fi
+
+echo "Simulation executable: $SIM_EXECUTABLE"
 
 make clean
 
 make -j"$(nproc)" SHELL="$(command -v bash)" \
     2>&1 | tee "$LOG_DIR/build-opaqueltestsims.log"
 
-source ./opaqueltestsims.sh
+source "./${SIM_EXECUTABLE}.sh"
 
 set -eo pipefail
 
 check_ratroot
 
 echo "OpaqueLTestSims executable:"
-command -v opaqueltestsims
+command -v "$SIM_EXECUTABLE"
 
 # Report which RATPAC2 installation CMake located.
 grep '^Ratpac_DIR:' build/CMakeCache.txt || true
@@ -76,7 +86,7 @@ run_test() {
     rm -f "$output"
 
     # Run the simulation.
-    if ! opaqueltestsims "$macro" \
+    if ! "$SIM_EXECUTABLE" "$macro" \
         2>&1 | tee "$LOG_DIR/${name}-simulation.log"; then
 
         echo "FAIL: Simulation failed for Test $name"

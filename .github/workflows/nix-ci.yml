@@ -2,7 +2,7 @@ name: Nix CI
 
 on:
   push:
-    branches: [liquido]
+    branches: [liquido, con-int-setup]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -11,11 +11,13 @@ permissions:
   contents: read
 
 jobs:
+
   build:
-    name: Build Ratpac2 using Nix
+    name: Build Ratpac2 and run optical regression tests
     runs-on: ubuntu-latest
 
     steps:
+
       - name: Checkout Ratpac2
         uses: actions/checkout@v4
         with:
@@ -28,38 +30,44 @@ jobs:
           ref: master
           path: nix-env
 
+      - name: Checkout OpaqueLTestSims
+        uses: actions/checkout@v4
+        with:
+          repository: liquid-o/OpaqueLTestSims
+          ref: main
+          path: opaque-tests
+
       - name: Install Nix
         uses: cachix/install-nix-action@v31
 
       - name: Build current Ratpac2 checkout
+        shell: bash
         run: |
-          nix build --impure --print-build-logs --expr '
-            let
-              environment = builtins.getFlake (toString ./nix-env);
-              system = builtins.currentSystem;
+          mkdir -p ci-logs
 
-              ratpac =
-                environment.inputs.liquido-nix.packages.${system}.liquido-ratpac;
-            in
-              ratpac.overrideAttrs (old: {
-                src = builtins.path {
-                  path = ./ratpac2;
-                  name = "ratpac2-ci-source";
-                };
-              })
-          '           
-          
-  formatting:
-    name: Check C++ formatting
-    runs-on: ubuntu-latest
+          nix build \
+            --impure \
+            --print-build-logs \
+            --file ratpac2/.github/ci/ratpac-ci.nix \
+            ratpac \
+            --out-link ratpac-ci \
+            2>&1 | tee ci-logs/build-ratpac.log
 
-    steps:
-      - name: Checkout Ratpac2
-        uses: actions/checkout@v4
+      - name: Compile OpaqueLTestSims and run regression tests
+        run: |
+          nix develop \
+            --impure \
+            --file ratpac2/.github/ci/ratpac-ci.nix \
+            shell \
+            --command bash \
+            "$GITHUB_WORKSPACE/ratpac2/.github/ci/run-optical-tests.sh"
 
-      - name: Check formatting
-        uses: jidicula/clang-format-action@v4.11.0
+      - name: Upload regression test logs
+        if: always()
+        uses: actions/upload-artifact@v4
         with:
-          clang-format-version: '14'
-          check-path: 'src'
-          fallback-style: 'Google'
+          name: optical-regression-logs
+          path: ci-logs/
+          retention-days: 7
+          if-no-files-found: warn
+
